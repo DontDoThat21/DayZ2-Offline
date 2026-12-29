@@ -87,7 +87,10 @@ experiences:
     be used to bandage wounds. The survivor and world state can be saved
     and resumed across sessions. Saving must preserve the intended
     permanent-death rules; loading a session must not provide ordinary
-    resurrection or rollback after the survivor dies.
+    resurrection or rollback after the survivor dies. The Survival menu
+    lets players choose among maps, start a session, and browse or resume
+    saved sessions. The system supports multiple maps, with one map
+    available initially; each save remains associated with its map.
 -   **City mode:** Start in an urban environment with a weapon and loadout chosen by
     the player. Populate the area with a much larger infected population
     and make loot substantially more common than in Survival mode. This
@@ -206,6 +209,13 @@ exploitable combat advantages.
 Build a contiguous, explorable region with a strong sense of geography
 and believable travel distances. The setting should support rural,
 suburban, industrial, forest, and small-town environments.
+
+The initial Survival map is one very large, contiguous coast-to-inland
+world. New survivors spawn along the shoreline, with routes leading
+inward to progressively better loot, gear, vehicles, and other
+opportunities. The Survival menu supports selecting from multiple maps
+and their sessions/saves, but initially offers this one map. A saved
+session must retain its map identity and resume in that map.
 
 Potential points of interest: - Small towns and residential
 neighborhoods. - Farms, barns, livestock enclosures, and rural
@@ -1038,6 +1048,9 @@ unavoidable death.
 ### 18.5 Save integrity
 
 -   Use robust, versioned save data.
+-   Associate each Survival save with its map and show the map when
+    players browse saved sessions; loading a save restores the matching
+    map and its world and survivor state.
 -   Save world state and survivor state separately where appropriate.
 -   Use atomic writes and recovery handling.
 -   Support backup/rollback protection against corruption, not gameplay
@@ -1381,10 +1394,13 @@ direction.
 
 ### Phase 1 --- Vertical slice
 
-**Goal:** Deliver a small, polished, representative section of the final
+**Goal:** Deliver a polished, representative section of the final
 experience.
 
-Include: - One compact but varied region. - One safe-ish shelter and
+Include: - One very large, contiguous initial Survival map, with
+shoreline spawning and increasingly valuable inland areas. The Survival
+menu supports multiple map choices and map-associated sessions/saves,
+while initially offering this one map. - One safe-ish shelter and
 several dangerous locations. - Player movement and perspective
 switching. - Basic inventory and equipment. - Hydration, nutrition,
 fatigue, temperature, and injury. - A representative set of real-world
@@ -1459,7 +1475,10 @@ cost, and technical-risk review.
 
 The first shippable core experience must include:
 
-1.  A compelling, explorable 3D survival region.
+1.  One compelling, very large, contiguous initial Survival map, with a
+    shoreline start and progressively better inland loot, gear, vehicles,
+    and opportunities; the Survival menu supports multiple maps and
+    map-associated saved sessions.
 2.  First-person and third-person gameplay.
 3.  A functional survival loop with hydration, nutrition, fatigue,
     temperature, and injury.

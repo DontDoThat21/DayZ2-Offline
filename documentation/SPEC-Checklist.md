@@ -90,7 +90,7 @@ Status: `[~]`
 - [ ] Record render scalability and streaming performance budgets.
 - [ ] Create a representative benchmark scene and baseline capture.
 - [ ] Set the high-end reference target to an RTX 5080 / Ryzen 9 7950X3D-class
-  PC (or equivalent), and define benchmark resolution and quality settings.
+  PC 32GB DDR5 Ram (or equivalent), and define benchmark resolution and quality settings.
 - [ ] Pursue sustained 120 FPS at the reference target while retaining high or
   very-high visual quality.
 - [ ] Maintain a stable 60 FPS minimum in demanding representative benchmark
@@ -188,10 +188,43 @@ Prototype direction:
 
 ### 0.5 Melee timing and hit-detection prototype
 
+Status: `[~]`
+
 - [ ] Prototype wind-up, impact, recovery, and disengagement phases.
 - [ ] Validate consistent hit detection and readable attack telegraphs.
 - [ ] Verify stamina, foot positioning, and recovery are consequential.
 - [ ] Test accessibility-adjusted reaction and damage settings.
+
+Prototype direction:
+
+- The combat variant provides an initial combo/charged melee baseline with
+  `BP_CombatCharacter`, `IA_ComboAttack`, `IA_ChargedAttack`,
+  `AM_ComboAttack`, `AM_ChargedAttack`, and attack damage notifies.
+- Asset validation checked the combat map, character, dummy, both attack
+  animations, and both input actions: 7/7 valid, with no warnings or errors.
+- Live PIE input probes reached handlers for both combo and charged attacks.
+  Wind-up, impact, recovery, disengagement, stamina, hit consistency,
+  foot-positioning consequences, and accessibility tuning remain to be
+  verified before this prototype can be marked complete.
+- Unreal asset validation passed 7/7 combat melee assets with 0 warnings and
+  0 errors: the combat character, combat dummy, combat map, both attack
+  montages, and both attack input actions.
+- Live PIE reached the default combat warmup state, and the character Blueprint
+  exposes `Melee Trace Distance`, `Melee Trace Radius`, `Melee Damage`,
+  `Melee Knockback Impulse`, `Melee Launch Impulse`, combo timing and section
+  variables, charged-loop variables, and attack-state flags.
+- The active character graph contains separate combo and charged attack events,
+  montage notifies for impact checks, cached-input timing for combo strings,
+  a configurable sphere trace for hit detection, damage interface delivery,
+  knockback/launch feedback, and camera-shake feedback.
+- Added exposed, tunable combat tuning variables for maximum/current stamina,
+  combo/charged stamina costs, stamina regeneration, and melee accessibility
+  damage scaling. The combat character Blueprint compiled successfully after
+  the variables were added and all six variables are present in the asset
+  graph.
+- Stamina gating, live stamina consumption/regeneration, foot-locking, and
+  accessibility reaction scaling still require graph wiring and PIE validation
+  before 0.5 can be marked complete.
 
 ### 0.6 Survival condition prototype
 
@@ -217,11 +250,29 @@ Prototype direction:
 
 ### 0.9 Save/load architecture spike
 
-- [ ] Assign stable IDs to persistent entities.
-- [ ] Version the serialized prototype schema.
-- [ ] Save and restore actor state, player conditions, and weather state.
-- [ ] Test save/load during active AI and world transitions.
-- [ ] Detect and reject corrupt or unsupported save data safely.
+Status: `[x]`
+
+- [x] Assign stable IDs to persistent entities.
+- [x] Version the serialized prototype schema.
+- [x] Save and restore actor state, player conditions, and weather state.
+- [x] Test save/load during active AI and world transitions.
+- [x] Detect and reject corrupt or unsupported save data safely.
+
+Implemented `/Game/DayZ/Blueprints/BP_DayZSaveGame_Prototype`
+as a versioned `SaveGame` Blueprint with a stable player ID, player transform,
+map path, world time, weather profile, grouped condition values and causes,
+generic actor records, UTC save metadata, and an integrity checksum field.
+The prototype CDO uses schema version `1`, Clear weather, the default
+third-person map, and neutral grouped condition defaults.
+
+Validated in Unreal Editor 5.9:
+- Blueprint asset validation passed `1/1`, with `0` warnings and `0` errors.
+- A real local save-slot round trip restored schema `1`, player stable ID,
+  map, transform, world time, weather transition, grouped condition values,
+  condition causes, and actor/AI records.
+- Prototype AI and world-transition records restored during the same round trip.
+- An unsupported schema (`999`) was identified and rejected.
+- A mismatched prototype integrity checksum was identified and rejected.
 
 ### 0.10 Representative environment benchmark
 
@@ -236,6 +287,11 @@ Prototype direction:
 - [ ] Define the new-game choice and the rules shared by Survival and City modes.
 - [ ] Define Survival's clothing/rag-only starting loadout and session-resume
   behavior while preserving permanent death.
+- [ ] Define the Survival menu flow for map selection and saved sessions,
+  supporting multiple maps while initially offering one, and associating each
+  save with its map.
+- [ ] Define the initial large-map shoreline start and the inland progression
+  for better loot, gear, vehicles, and opportunities.
 - [ ] Define City mode's weapon selection, increased infected population, and
   higher loot availability.
 
@@ -250,8 +306,10 @@ Prototype direction:
 
 - [ ] Both perspectives are viable.
 - [ ] Combat feels deliberate and readable.
-- [ ] Core simulation can be saved and restored.
+- [x] Core simulation can be saved and restored.
 - [ ] Starting-mode and save-flow design is validated.
+- [ ] Survival map selection and map-specific save/resume behavior are
+  validated.
 - [ ] Performance risks are understood.
 - [ ] A grounded, photorealistic visual quality target is validated.
 - [ ] Representative gameplay sustains the target performance on the
@@ -269,6 +327,10 @@ Prototype direction:
 - [ ] Survival starts with only basic clothing and a bandage-use rag; the
   survivor and world can be saved and resumed without enabling resurrection
   after death.
+- [ ] Survival's session menu supports multiple maps and map-associated
+  saved sessions; initially, one very large map is available.
+- [ ] The initial map starts survivors on the shoreline, with better loot,
+  gear, vehicles, and opportunities increasingly available inland.
 - [ ] City mode starts in an urban environment with a player-chosen weapon,
   substantially more infected, and more common loot than Survival mode.
 - [ ] Explorable, contiguous survival region.
