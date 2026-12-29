@@ -89,12 +89,19 @@ Status: `[~]`
 - [~] Define frame-rate, frame-time, loading, and memory budgets.
 - [ ] Record render scalability and streaming performance budgets.
 - [ ] Create a representative benchmark scene and baseline capture.
+- [ ] Set the high-end reference target to an RTX 5080 / Ryzen 9 7950X3D-class
+  PC (or equivalent), and define benchmark resolution and quality settings.
+- [ ] Pursue sustained 120 FPS at the reference target while retaining high or
+  very-high visual quality.
+- [ ] Maintain a stable 60 FPS minimum in demanding representative benchmark
+  scenes, with acceptable frame pacing.
 
 Working budget rules until hardware decisions are validated:
 
 - Capture the project before rendering changes; this is the comparison
   baseline, not a quality target.
-- Preserve a stable 60 Hz target for the representative benchmark.
+- Treat sustained 120 FPS as the desired goal and stable 60 FPS as the minimum
+  performance floor for demanding representative scenes.
 - Record both average frame time and 1%/0.1% low frame time.
 - Record map load time, streaming stalls, CPU frame time, GPU frame time,
   texture memory, and process memory.
@@ -106,6 +113,8 @@ Required hardware decisions before the budget can be finalized:
 
 - Minimum GPU, CPU, RAM, and storage class.
 - Recommended GPU, CPU, RAM, and storage class.
+- High-end reference PC class and the resolution/quality settings used to
+  validate its performance target.
 - Supported operating system and DirectX configuration.
 - Target monitor resolution and refresh rate.
 - Acceptable loading and streaming thresholds.
@@ -145,7 +154,7 @@ Status: `[~]`
 - [~] Add one readable, distinct firearm handling baseline.
 - [~] Prototype recoil, recovery, aim, reload state, and mechanical feedback.
 - [x] Expose tunable handling values through data or accessible variables.
-- [ ] Verify handling is deliberate and clearly diagnosable.
+- [~] Verify handling is deliberate and clearly diagnosable.
 
 Prototype direction:
 
@@ -166,7 +175,16 @@ Prototype direction:
   5/5 valid, with no warnings or errors. PIE also started the default map and
   reached its warmup state successfully.
 - PIE verification reached the Blueprint handlers for fire, aim, and reload.
-  Final ammo-state, recovery, dry-fire, and diagnostic feedback checks remain.
+  The latest Blueprint pass added `LastFireStatus` and `DryFireCount`,
+  plus explicit reload/full/magazine-empty status values and a recoil recovery
+  step. The Blueprint compiled with warnings treated as errors, and PIE started
+  the default map with the revised asset warmup state successfully.
+- Live PIE input probes reached the fire, aim, and reload Blueprint handlers.
+  Asset validation found 5/5 valid assets with no warnings or errors, and the
+  character Blueprint exposes its ammunition, recoil, reload, cooldown,
+  recovery, last-fire-status, and dry-fire variables.
+- Final live ammo-state, recovery, dry-fire, reload, and diagnostic feedback
+  checks remain before this prototype can be marked verified.
 
 ### 0.5 Melee timing and hit-detection prototype
 
@@ -213,16 +231,46 @@ Prototype direction:
   budget.
 - [ ] Record findings before content expansion.
 
+### 0.11 Starting-mode and save-flow design
+
+- [ ] Define the new-game choice and the rules shared by Survival and City modes.
+- [ ] Define Survival's clothing/rag-only starting loadout and session-resume
+  behavior while preserving permanent death.
+- [ ] Define City mode's weapon selection, increased infected population, and
+  higher loot availability.
+
+### 0.12 Raw-input and keyboard-binding design
+
+- [ ] Define raw keyboard/mouse input behavior without forced game-imposed
+  acceleration or smoothing by default.
+- [ ] Define rebinding for every gameplay action, primary and alternate
+  bindings, conflict handling, profile persistence, and reset-to-defaults.
+
 ## Phase 0 exit criteria
 
 - [ ] Both perspectives are viable.
 - [ ] Combat feels deliberate and readable.
 - [ ] Core simulation can be saved and restored.
+- [ ] Starting-mode and save-flow design is validated.
 - [ ] Performance risks are understood.
-- [ ] The intended visual direction is validated.
+- [ ] A grounded, photorealistic visual quality target is validated.
+- [ ] Representative gameplay sustains the target performance on the
+  high-end reference PC at documented settings.
+- [ ] Raw-input behavior and the customizable keyboard-binding design are
+  validated.
 
 ## Minimum Viable Product
 
+- [ ] Deliver a highly polished, realistic visual presentation across
+  environments, materials, lighting, characters, animation, and effects.
+- [ ] Provide raw keyboard/mouse input and fully customizable, persistent
+  keyboard bindings for all gameplay actions.
+- [ ] New-game flow offers Survival and City modes.
+- [ ] Survival starts with only basic clothing and a bandage-use rag; the
+  survivor and world can be saved and resumed without enabling resurrection
+  after death.
+- [ ] City mode starts in an urban environment with a player-chosen weapon,
+  substantially more infected, and more common loot than Survival mode.
 - [ ] Explorable, contiguous survival region.
 - [ ] First-person and third-person gameplay.
 - [ ] Hydration, nutrition, fatigue, temperature, and injury.

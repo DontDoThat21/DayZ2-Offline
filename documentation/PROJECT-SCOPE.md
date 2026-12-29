@@ -20,6 +20,11 @@ and emergent storytelling of *Project Zomboid*, the grounded weapon
 handling and tactical lethality associated with *Arma*, and the
 environmental immersion of a high-fidelity Unreal Engine world.
 
+Exceptional visual quality and realism are core product requirements,
+not optional polish. The presentation should feel convincingly grounded
+and photorealistic, with believable environments, materials, lighting,
+characters, animation, and physical interactions.
+
 The player must learn to survive through observation, preparation,
 restraint, practical skill, and difficult decisions. Every expedition
 should have a purpose and a cost. Every injury, wasted resource, broken
@@ -72,6 +77,27 @@ The experience should create the recurring question:
     randomness.
 -   Not a multiplayer-first project. The initial product is designed and
     balanced for one player.
+
+### 1.3 Game-start modes
+
+At the start of a new game, the player chooses between two distinct
+experiences:
+
+-   **Survival mode:** Begin with only basic clothing and a rag that can
+    be used to bandage wounds. The survivor and world state can be saved
+    and resumed across sessions. Saving must preserve the intended
+    permanent-death rules; loading a session must not provide ordinary
+    resurrection or rollback after the survivor dies.
+-   **City mode:** Start in an urban environment with a weapon and loadout chosen by
+    the player. Populate the area with a much larger infected population
+    and make loot substantially more common than in Survival mode. This
+    is an explicitly higher-action alternative, not the baseline
+    survival balance.
+
+Mode selection establishes the starting loadout and relevant world
+population and loot settings. Shared controls and core combat rules
+should remain consistent unless a mode-specific difference is
+intentional.
 
 ------------------------------------------------------------------------
 
@@ -153,8 +179,16 @@ exploitable combat advantages.
 
 ### 3.3 Accessibility and input
 
--   Full keyboard/mouse support, remapping, controller support,
-    sensitivity settings, and independent aim sensitivity.
+-   Full keyboard/mouse support, controller support, configurable
+    sensitivity, and independent aim sensitivity.
+-   On PC, support raw keyboard/mouse input where the platform input API
+    permits it. Do not apply game-imposed mouse acceleration or smoothing
+    by default; keep sensitivity and any optional filtering user
+    configurable.
+-   Provide a highly customizable keyboard binding system: rebind every
+    gameplay action, allow primary and alternate bindings, identify
+    conflicts and let players resolve them, save bindings in a user
+    profile, and provide a reset-to-defaults option.
 -   Adjustable interaction, hold, toggle, and accessibility options
     where appropriate.
 -   Subtitles and configurable audio cues.
@@ -1165,7 +1199,20 @@ systems.
 
 ### 22.5 Rendering and performance
 
-Visual ambition must be balanced against a stable frame rate.
+The game must pair its high-fidelity visual target with consistently
+smooth performance. The high-end PC reference is an NVIDIA GeForce RTX
+5080 paired with an AMD Ryzen 9 7950X3D, or comparable hardware. This is
+a performance target, not the minimum supported specification. On this
+class of system, a sustained 120 FPS in representative gameplay is the
+desired goal while retaining high or very-high visual quality. A stable
+60 FPS is the minimum performance floor for demanding benchmark scenes;
+optimize for consistent frame pacing, not just average frame rate.
+
+Record and validate the target output resolution, quality settings, and
+rendering features used for each performance result; the exact
+resolution and benchmark conditions remain to be finalized. Do not
+accept a favorable empty-scene result as proof of performance in dense
+urban, weather, combat, or infected-population scenarios.
 
 Evaluate: - Nanite and virtualized geometry where suitable. - Lumen or
 alternative lighting strategies based on performance targets. - Virtual
@@ -1201,8 +1248,13 @@ expensive effects.
 
 ### 23.1 Visual target
 
-A grounded, photorealistic aesthetic with strong material definition,
-natural lighting, credible scale, and restrained color grading.
+A highly polished, grounded, photorealistic aesthetic is a defining
+quality bar. Environments, materials, lighting, weather, characters,
+clothing, animation, and effects should be detailed and believable,
+with strong material definition, natural lighting, credible scale, and
+restrained color grading. Realism should remain coherent across visual
+presentation and physical interaction; avoid a visibly stylized
+appearance that undermines the intended immersion.
 
 ### 23.2 Environment art
 
@@ -1318,7 +1370,9 @@ hardware and performance budgets. - First-person and third-person
 movement prototype. - Weapon handling prototype. - Melee timing and
 hit-detection prototype. - Survival condition prototype. - Basic NPC
 perception and decision prototype. - Weather and lighting visual test. -
-Save/load architecture spike. - Representative environment benchmark.
+Save/load architecture spike. - Starting-mode selection and save-flow
+design. - Raw-input and customizable keyboard-binding design. -
+Representative environment benchmark.
 
 Exit criteria: - Both perspectives are viable. - Combat feels deliberate
 and readable. - Core simulation can be saved and restored. - Performance
@@ -1339,7 +1393,10 @@ Basic infected archetypes and group attraction. - Wildlife presence. - A
 small set of human NPCs with distinct dispositions. - Basic trading and
 one companion path. - Day/night and a small set of impactful weather
 states. - Persistent world save/load. - Permanent death and new survivor
-start flow.
+start flow. - A new-game choice between Survival and City modes, with
+their distinct starting loadouts, infected populations, and loot
+availability. - Raw keyboard/mouse input and a fully customizable
+keyboard binding system.
 
 Exit criteria: - A complete short survival campaign is playable. - The
 player can die and continue in the same world. - At least one emergent
