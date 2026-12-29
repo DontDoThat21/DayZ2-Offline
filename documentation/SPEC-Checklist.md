@@ -272,18 +272,62 @@ Prototype direction:
 
 ### 0.6 Survival condition prototype
 
-- [ ] Define grouped condition states rather than an excessive meter stack.
-- [ ] Prototype hydration, nutrition, fatigue, temperature, and injury.
-- [ ] Surface understandable causes and actionable recovery choices.
-- [ ] Persist and restore a representative condition state.
+- [x] Group hydration and fatigue in one survival panel with condition
+  warnings and contextual recovery prompts.
+- [x] Prototype hydration and fatigue on the existing Breakwater Coast route.
+  Walking drains hydration and builds fatigue; both can reduce travel pace.
+- [x] Surface travel exertion and actionable recovery at Tide Station. Use
+  **E** / **D-pad Up** to drink from the test tank and **T** / **D-pad Down**
+  to start an eight-second sheltered rest. Moving interrupts rest.
+- [x] Save with **K** / **D-pad Left** and load with **L** / **D-pad Right**.
+  The existing SaveGame prototype restores both values and their recorded
+  causes, not player position.
+- [ ] Prototype nutrition, temperature, and injury. Full sleep and water
+  quality are also outside this playable slice.
+
+**PIE verification:** Walking from Drift Beach to Tide Station lowered
+hydration from 65 to about 58, raised fatigue from 41 to about 51, and slowed
+walking from 600 to about 583 cm/s. The HUD showed both warnings at arrival.
+Drinking added 34 hydration; movement canceled rest without a reward, and
+uninterrupted rest removed 32 fatigue. After walking out of recovery range,
+loading restored both saved values and causes exactly. A fresh PIE session
+restored the same save, and an out-of-range fatigue value was rejected without
+changing either condition.
 
 ### 0.7 Basic NPC perception and decision prototype
 
-- [ ] Add one nearby NPC with distance-tiered simulation.
-- [ ] Prototype sight, sound, danger, and basic need evaluation.
-- [ ] Verify decisions are explainable and debuggable.
-- [ ] Verify unloaded or distant behavior is reduced rather than disabled
+Status: `[x]` (prototype only)
+
+- [x] Add one nearby NPC with distance-tiered simulation.
+- [x] Prototype sight, sound, danger, and basic need evaluation.
+- [x] Verify decisions are explainable and debuggable.
+- [x] Verify unloaded or distant behavior is reduced rather than disabled
   inconsistently.
+
+**Survivor prototype:** "Mara" (`/Game/ThirdPerson/Survival/NPC/BP_CoastSurvivorNPC`)
+lives at Tide Station on `Lvl_SurvivalCoast`. She picks the highest-scoring of
+Patrol, Drink, Rest, Investigate, Watch and Flee.
+
+- **Sight:** 30 m, 70 degrees either side of forward, shorter against a crouched
+  player; a clear line within 3 m is always noticed.
+- **Hearing:** footstep range grows with speed and crouching shortens it;
+  gunshots carry 150 m. Blocked line of sight reduces both.
+- **Danger:** an aimed weapon, a gunshot or a close rush raises alarm, which decays.
+- **Needs:** thirst and fatigue; rain sends her under the station roof.
+- **Tiers:** Near (under 40 m) thinks every 0.2 s, Mid every 1 s, and Far
+  (beyond 120 m) every 4 s with straight-line abstract movement.
+- **Debugging:** within 45 m the HUD shows tier, action, reason, needs, alarm and
+  all scores. Action and tier changes are logged with the `[NPC]` prefix.
+
+**PIE verification (UE 5.9):** patrol, rain shelter, drinking, resting, frontal
+sight, being unnoticed from behind, fleeing an aimed weapon and a gunshot,
+standing footsteps versus crouch-walking, and pathing around the station wall.
+Far-tier needs kept updating while the terrain under her was unloaded, and she
+returned to walking on the ground when the player came back.
+
+**Limitations:** NPC state is not saved. There is one NPC, with no dialogue,
+combat or damage. Navigation only covers about 120 x 100 m around the station.
+Far movement ignores obstacles. Performance has not been measured.
 
 ### 0.8 Weather and lighting visual test
 
@@ -291,9 +335,27 @@ Prototype direction:
 - [ ] Validate a true-to-life dawn, morning, daytime, evening, dusk, and night
   cycle, including plausible sun, sky, lighting, shadows, and seasonal daylight.
 - [ ] Verify lighting, sky, shadow, and audio respond coherently.
-- [ ] Verify weather changes an observable survival choice.
+- [x] Verify weather changes an observable survival choice. On Breakwater
+  Coast, waiting under the Tide Station roof avoids wet-and-cold fatigue that
+  pressing on toward the relay incurs.
 - [ ] Verify the visual transition in gameplay.
 - [ ] Capture performance only after section 22.5 readiness.
+
+**Rain-and-wind prototype (simulation and HUD only; no visible rain, sky,
+lighting, or audio yet):** A squall starts 12 seconds into each session and
+lasts 90 seconds. Overhead collision counts as cover and dries the player. At
+35 wetness or more, travel fatigue is multiplied by 1.75, or by 2.5 on the
+exposed ridge (currently any uncovered position at X 20000 or beyond) during
+the squall. The HUD shows the countdown, exposure, wetness, and multiplier.
+Tunables are under **Exposure|Tuning** on `BP_SurvivalConditions`. Wetness is
+saved; the squall clock is not. Temperature is not simulated.
+
+**PIE verification (scripted movement input):** Waiting under the roof until
+the squall ended, then walking the ridge, added about 14 fatigue from X 20000
+to 34900 with wetness at 0. Pressing on reached 100 wetness and added about 30
+fatigue from X 20000 to 32500 (about 12 over that distance after waiting), and
+travel pace fell to about 407 cm/s. Saved wetness restored, an out-of-range
+value was rejected, and a save without wetness loaded as dry.
 
 ### 0.9 Save/load architecture spike
 
