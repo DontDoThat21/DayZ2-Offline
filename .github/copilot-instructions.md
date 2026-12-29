@@ -1,3 +1,16 @@
+# Project tracking
+
+Consult this file before responding to every prompt about this repository,
+even when the prompt does not explicitly mention it.
+
+- [`PROJECT-SCOPE.md`](../documentation/PROJECT-SCOPE.md) is the source of truth
+  for the product vision and what still needs to be added or worked on. Update
+  it when requirements or priorities change; do not use it as a completion log.
+- [`SPEC-Checklist.md`](../documentation/SPEC-Checklist.md) tracks implementation
+  progress against the scope. Check it before choosing the next task. Mark an
+  item complete only after it is implemented or documented as required and
+  verified; leave unfinished or unverified work unchecked or in progress.
+
 # Repository context
 
 This is a content-only Unreal Engine 5.9 project. Its primary implementation is in

@@ -13,16 +13,16 @@ profiling or a prototype disproves that priority.
 
 ### 0.1 Core design and technical architecture
 
-Status: `[~]`
+Status: `[x]`
 
-- [~] Document modular ownership boundaries for world, entity, gameplay,
+- [x] Document modular ownership boundaries for world, entity, gameplay,
   AI, presentation, and persistence systems.
-- [ ] Agree the minimum foundation package for the first prototype.
-- [ ] Define stable asset and package paths for new gameplay folders.
-- [ ] Define Gameplay Tag namespaces and initial state/capability taxonomy.
-- [ ] Define data-asset and data-table ownership for tunable values.
-- [ ] Define save ownership and versioned serialization boundaries.
-- [ ] Confirm C++/Blueprint responsibility boundaries before adding systems.
+- [x] Agree the minimum foundation package for the first prototype.
+- [x] Define stable asset and package paths for new gameplay folders.
+- [x] Define Gameplay Tag namespaces and initial state/capability taxonomy.
+- [x] Define data-asset and data-table ownership for tunable values.
+- [x] Define save ownership and versioned serialization boundaries.
+- [x] Confirm C++/Blueprint responsibility boundaries before adding systems.
 
 Implementation direction:
 
@@ -34,12 +34,81 @@ Implementation direction:
 - Preserve `/Game/ThirdPerson/...` and `/Game/Variant_Combat/...` separation
   unless a system is genuinely shared.
 
+Minimum foundation package:
+
+- One shared movement baseline in `BP_ThirdPersonCharacter`, with
+  first-person and third-person presentation layered above it.
+- One shared condition-component pattern for the first survival prototype.
+- One data-asset or data-table pattern for tunable gameplay values.
+- One stable-ID and versioned-save schema for persistent prototype state.
+- One lightweight NPC state and utility-decision prototype.
+- One weather state profile that can affect lighting and a survival condition.
+- One representative environment scenario used by the first performance
+  baseline.
+
+Asset paths:
+
+- Shared gameplay foundations use `/Game/DayZ/` unless a system belongs to one
+  of the existing gameplay variants.
+- Third-person prototype assets use `/Game/ThirdPerson/Survival/`.
+- Combat prototype assets use `/Game/Variant_Combat/Survival/`.
+- Shared Blueprint interfaces use `/Game/DayZ/Blueprints/Interfaces/`.
+- Shared data assets and tables use `/Game/DayZ/Data/`.
+- Debug and development-only assets use `/Game/DayZ/Debug/`.
+
+Gameplay Tag namespaces:
+
+- `DayZ.State.*` for transient or persisted condition states.
+- `DayZ.Capability.*` for interactions and gameplay abilities.
+- `DayZ.Item.*` for item categories and inventory compatibility.
+- `DayZ.Damage.*` for damage and injury categories.
+- `DayZ.World.*` for weather, time, region, and environmental states.
+- `DayZ.NPC.*` for disposition, needs, and perceptual states.
+
+Data ownership:
+
+- Gameplay tuning values belong in data assets or tables rather than copied
+  across Blueprints.
+- Assets define immutable identities and defaults; actors own runtime state.
+- Blueprints may orchestrate systems and tune curves or presentation values.
+- C++ is not required to create a prototype unless profiling or stable APIs
+  demonstrate a need.
+
+Persistence boundaries:
+
+- Each saveable entity owns only its runtime state and stable ID.
+- The world save owns region-level state and entity references.
+- Schema versions are explicit and migrations are required before release.
+- UI, presentation, navigation caches, and derived values are not persisted.
+
 ### 0.2 Target hardware and performance budgets
 
-- [ ] Set target minimum and recommended PC specifications.
-- [ ] Define frame-rate, frame-time, loading, and memory budgets.
+Status: `[~]`
+
+- [~] Set target minimum and recommended PC specifications.
+- [~] Define frame-rate, frame-time, loading, and memory budgets.
 - [ ] Record render scalability and streaming performance budgets.
 - [ ] Create a representative benchmark scene and baseline capture.
+
+Working budget rules until hardware decisions are validated:
+
+- Capture the project before rendering changes; this is the comparison
+  baseline, not a quality target.
+- Preserve a stable 60 Hz target for the representative benchmark.
+- Record both average frame time and 1%/0.1% low frame time.
+- Record map load time, streaming stalls, CPU frame time, GPU frame time,
+  texture memory, and process memory.
+- Compare performance at the Low, Medium, and High scalability presets.
+- Do not declare an item complete until the benchmark scenario and capture
+  settings are reproducible.
+
+Required hardware decisions before the budget can be finalized:
+
+- Minimum GPU, CPU, RAM, and storage class.
+- Recommended GPU, CPU, RAM, and storage class.
+- Supported operating system and DirectX configuration.
+- Target monitor resolution and refresh rate.
+- Acceptable loading and streaming thresholds.
 
 ### 0.3 First-person and third-person movement
 
