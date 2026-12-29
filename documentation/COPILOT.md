@@ -56,7 +56,8 @@ Read `PROJECT-SCOPE.md` for product vision and requirements. Read
 ## Development workflow
 
 1. Read `PROJECT-SCOPE.md` and the relevant section of `SPEC-Checklist.md`.
-2. Work in Phase 0 order unless profiling or a prototype disproves the priority.
+2. For open-ended requests such as "continue development", follow **Foundation
+   priorities** below. Checklist numbers are references, not execution order.
 3. Make the smallest implementation that validates a specific foundation
    question.
 4. Update `SPEC-Checklist.md` status and validation evidence after meaningful
@@ -86,9 +87,25 @@ If needed, open the default map directly:
 ## Foundation priorities
 
 The active milestone is **Phase 0 - Pre-production and technical validation**.
-The next technical work should establish target hardware and performance budgets,
-then validate the movement, weapon, melee, survival, NPC, weather, save/load,
-and representative environment foundations.
+Choose the first unfinished, unblocked playable feature in this order:
+
+1. **World (0.14):** build a playable shoreline spawn and a traversable route
+   inland with terrain, landmarks, collision and working world streaming.
+2. **Survival (0.6):** implement conditions, recovery and persistence.
+3. **Environment (0.8):** implement day/night, weather and exposure.
+4. **Living world (0.7):** populate the route with wildlife, infected and human NPCs.
+
+Implement movement, combat, input and save/load dependencies as needed. If
+blocked, report the blocker and choose another playable feature, not tooling.
+Verify the change in Unreal; for example, spawn on the shore and walk inland
+without gaps in collision or missing terrain.
+
+**Defer benchmarking (0.2, 0.10) until the readiness criteria in
+`PROJECT-SCOPE.md` section 22.5 are met.** Do not select template captures,
+benchmark tooling, hardware budgets or speculative optimization as fallback
+work. An explicit user request overrides this default. A reproducible issue
+blocking play may be profiled narrowly to fix it. Normal functional checks
+remain required.
 
 Do not expand content or add interconnected systems before the relevant prototype
 has a clear acceptance check and its risks are understood.

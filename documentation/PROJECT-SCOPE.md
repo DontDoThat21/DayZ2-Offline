@@ -217,6 +217,11 @@ opportunities. The Survival menu supports selecting from multiple maps
 and their sessions/saves, but initially offers this one map. A saved
 session must retain its map identity and resume in that map.
 
+Survival-mode loot is scarce and difficult to find across the world.
+Higher-value inland locations improve the chance of finding useful gear
+and supplies, but do not guarantee a stocked location. City mode is the
+deliberate exception, with substantially more common loot.
+
 Potential points of interest: - Small towns and residential
 neighborhoods. - Farms, barns, livestock enclosures, and rural
 compounds. - Forest roads, trails, rivers, lakes, and marshland. -
@@ -229,6 +234,64 @@ communications, and transport infrastructure.
 The map should have meaningful routes, bottlenecks, sightlines,
 landmarks, and alternate approaches. Avoid a world made of disconnected
 loot rooms.
+
+#### Initial map design plan
+
+Design the first Survival map as one continuous, very large region with a
+clear coast-to-interior progression. The exact geographic inspiration,
+climate, dimensions, and traversal-time targets remain pre-production
+decisions; use the following layout as the blockout and content-planning
+baseline:
+
+1. **Shoreline arrival belt:** Provide several separated, valid coastal
+   spawn areas rather than one predictable point. Give each a readable
+   route inland and nearby basic scavenging opportunities, but do not
+   guarantee useful loot or place a new survivor directly into an
+   unavoidable threat.
+2. **Coastal settlements and working shore:** Connect small settlements,
+   farms, ports, fishing or utility sites, and rural roads. Make this a
+   place to orient, scavenge basic supplies, and choose a route, not a
+   guaranteed safe zone or a source of high-end equipment.
+3. **Rural and wilderness interior:** Use forests, fields, waterways,
+   hills, isolated homes, camps, and service roads to create quieter
+   routes between populated areas. Include natural resources and shelter
+   opportunities alongside exposure, weather, wildlife, and infected
+   risks.
+4. **Regional towns and transport hubs:** Place larger settlements,
+   road/rail junctions, industrial areas, clinics, and utilities along
+   multiple approach routes. Give each location a distinct purpose and
+   plausible, scarce supplies rather than identical loot inventories.
+5. **High-value inland locations:** Concentrate the best chances for
+   advanced gear, vehicles, and major opportunities at harder-to-reach
+   or more dangerous interior sites, such as dense urban, industrial,
+   medical, research, or security facilities. Higher value increases
+   the risk/reward choice; it never guarantees a particular item.
+
+Treat these as overlapping geographic bands, not concentric difficulty
+rings or mandatory linear stages. Build several traversable corridors
+from coast to interior, with road, trail, rail, and water crossings,
+chokepoints, alternate paths, and landmarks that let players make and
+learn routes. Vehicle infrastructure should fit the geography:
+service roads, repair/refueling opportunities, and plausible airstrips
+or helicopter landing areas where supported by the setting.
+
+Distribute towns, facilities, shelter, resources, infected, wildlife,
+and human groups to make travel and route choice meaningful. Use
+environmental landmarks, signage, maps, and other in-world clues to
+support navigation without requiring a constant waypoint overlay. Time
+of day, seasons, weather, and visibility should change the safety and
+practicality of routes without making any region permanently
+unreachable.
+
+Build the map in stages: first block out the shoreline, regional bands,
+major landmarks, routes, and crossings; then test shoreline starts,
+coast-to-inland progression, and alternate routes before detailed art.
+Validate map scale against target travel times, survival pacing, loot
+scarcity, vehicle availability and functional streaming as these systems
+come online. Apply section 22.5 before measuring performance. The final
+blockout must remain one connected play space; use world streaming
+rather than treating regions as separate
+mission maps.
 
 ### 4.2 World persistence
 
@@ -245,7 +308,10 @@ than ticking every entity continuously.
 
 ### 4.3 Time
 
--   Continuous day/night cycle.
+-   A continuous, true-to-life daily cycle that clearly moves through
+    dawn, morning, daytime, evening, dusk, and night.
+-   Sun position, sky and ambient light, shadow direction, and daylight
+    duration should change plausibly with time, location, and season.
 -   Seasonal progression, including changes in temperature, daylight,
     vegetation, and wildlife behavior.
 -   Time affects NPC schedules, visibility, travel risk, and resource
@@ -535,6 +601,9 @@ death.
 -   Melee weapons should use identifiable real-world designs and handling,
     including options such as brass knuckles, knives, hatchets, axes, and
     blunt tools; do not introduce fantasy weapons.
+-   Give each melee weapon type its own recognizable animation style and
+    handling; attacks, ready poses, and recovery should reflect its grip,
+    reach, weight, and balance rather than reuse one generic style.
 -   Defensive posture, evasion, interruption, and disengagement.
 -   Grappling or close-contact struggle where feasible.
 -   Multiple attackers create rapidly escalating danger.
@@ -898,6 +967,8 @@ beautiful, spatially coherent, and consequential.
 -   Fog layers with depth and spatial variation.
 -   Lightning illumination and thunder propagation.
 -   Strong dawn, dusk, night, and storm lighting.
+-   Lighting and sky changes that remain coherent throughout the full
+    dawn-to-night cycle and under changing weather.
 -   Weather transitions that feel gradual and geographically plausible.
 
 ### 15.3 Gameplay impact
@@ -1100,18 +1171,24 @@ unavoidable death.
 
 ## 20. Vehicles and Transportation
 
-Vehicles are a potential major system but should be phased after core
-survival.
+Vehicles are part of the world and are required for the full survival
+experience. The roster includes bicycles, cars, planes, helicopters,
+trucks, motorcycles, dirt bikes, and other region-appropriate types.
+Vehicle operation and systems may be introduced in phases, but each
+listed class should ultimately be represented and usable in gameplay.
 
-Potential features: - Vehicle condition, fuel, storage, and
-maintenance. - Doors, windows, and access state. - Noise and visibility
-consequences. - Terrain and weather effects. - Battery and mechanical
-failures. - Recovery, repair, and parts scarcity. - NPC vehicle use
-where feasible.
+Vehicles should be rare throughout the world. Most found vehicles
+should need work, such as repairs, fuel, parts, or recovery, while some
+should be serviceable without major repairs. Model condition, fuel,
+storage, doors and access, noise, terrain and weather effects, battery
+and mechanical failures, and maintenance where appropriate to the
+vehicle type.
 
 Vehicles should be powerful logistical tools with real costs, not
-effortless fast travel. A vehicle system should not enter the first
-playable milestone unless it is essential to validating the world scale.
+effortless fast travel. Introduce core land vehicles after the initial
+survival foundations, then expand the roster and vehicle-specific
+systems in later phases. Do not require large-scale ambient traffic
+simulation.
 
 ------------------------------------------------------------------------
 
@@ -1196,7 +1273,8 @@ systems.
 -   Abstract simulation for unloaded regions.
 -   Avoid per-frame decision logic for every NPC.
 -   Pool or reuse transient entities where appropriate.
--   Profile perception, navigation, animation, and crowd behavior early.
+-   Profile perception, navigation, animation and crowd behavior on the
+    populated route once it meets section 22.5.
 
 ### 22.4 Save architecture
 
@@ -1212,6 +1290,16 @@ systems.
 
 ### 22.5 Rendering and performance
 
+**Benchmark readiness:** Build playable content first. Defer formal
+benchmarks, performance tuning and hardware qualification until a player
+can travel from a shoreline spawn through streamed terrain into a populated
+settlement with representative buildings, vegetation, materials, lighting,
+weather, survival simulation and active AI (wildlife, infected and human
+NPCs). A representative route is enough; the entire map need not be finished.
+An empty blockout or template arena does not qualify. Until then, verify
+gameplay and streaming correctness and investigate only concrete performance
+problems that block play, unless the user explicitly requests benchmarking.
+
 The game must pair its high-fidelity visual target with consistently
 smooth performance. The high-end PC reference is an NVIDIA GeForce RTX
 5080 paired with an AMD Ryzen 9 7950X3D, or comparable hardware. This is
@@ -1221,9 +1309,12 @@ desired goal while retaining high or very-high visual quality. A stable
 60 FPS is the minimum performance floor for demanding benchmark scenes;
 optimize for consistent frame pacing, not just average frame rate.
 
-Record and validate the target output resolution, quality settings, and
-rendering features used for each performance result; the exact
-resolution and benchmark conditions remain to be finalized. Do not
+For Phase 0 comparisons, use 32 GB DDR5 on the reference PC and target
+2560 x 1440 at High, 100% screen percentage, DX12/SM6, without dynamic
+resolution, frame generation, VSync, or a frame cap. Compare Low and
+Medium at the same resolution. Record hardware deviations, effective
+quality settings, and rendering features with every result. Final
+shipping settings require representative gameplay measurements. Do not
 accept a favorable empty-scene result as proof of performance in dense
 urban, weather, combat, or infected-population scenarios.
 
@@ -1305,6 +1396,12 @@ The opening should be difficult, uncertain, and tense. The player begins
 with limited resources and incomplete knowledge. Early success should
 come from avoiding unnecessary danger and making sound decisions.
 
+Survival-mode loot should be difficult and rare at an overall challenge
+level comparable to DayZ's survival looting. Useful supplies and
+high-quality equipment are not guaranteed at any location; use original
+item distributions and tune them to the map and its risks. City mode
+remains an intentional higher-abundance exception.
+
 ### 24.2 Difficulty dimensions
 
 Allow tuning of: - Resource abundance. - Infected density and sensory
@@ -1378,14 +1475,19 @@ systems before expanding content.
 
 **Goal:** Prove the project's technical and design foundations.
 
-Deliverables: - Core design and technical architecture. - Target
-hardware and performance budgets. - First-person and third-person
+Build a playable coast-to-inland route first, then layer survival,
+environment and living-world prototypes onto it. Performance targets
+guide design but do not block feature development. Benchmark only after
+the route meets section 22.5.
+
+Deliverables: - Core design and technical architecture. - Initial Survival
+map blockout. - First-person and third-person
 movement prototype. - Weapon handling prototype. - Melee timing and
 hit-detection prototype. - Survival condition prototype. - Basic NPC
 perception and decision prototype. - Weather and lighting visual test. -
 Save/load architecture spike. - Starting-mode selection and save-flow
 design. - Raw-input and customizable keyboard-binding design. -
-Representative environment benchmark.
+Representative environment benchmark and hardware budgets once ready.
 
 Exit criteria: - Both perspectives are viable. - Combat feels deliberate
 and readable. - Core simulation can be saved and restored. - Performance
@@ -1430,8 +1532,9 @@ survival and medical systems. - Food gathering, cooking, water
 treatment, and storage. - Crafting, repair, and base security. - More
 infected and wildlife behaviors. - NPC skills and progression. -
 Companion orders and group needs. - Reputation and memory. - More
-weather states and seasonal behavior. - Improved world persistence and
-distant simulation.
+weather states and seasonal behavior. - Initial usable land vehicles
+with condition, fuel, and repair systems. - Improved world persistence
+and distant simulation.
 
 ### Phase 3 --- Social world and systemic depth
 
@@ -1450,15 +1553,16 @@ content. - World events and regional state changes.
 
 Include: - Expanded environments and points of interest. - Additional
 equipment, tools, and clothing. - Expanded wildlife and infected
-variety. - Animation and audio polish. - Accessibility and difficulty
-refinement. - Save migration and recovery hardening. - Performance
-optimization and scalability. - QA, balancing, localization readiness,
-and release preparation.
+variety. - Expanded vehicle roster, including aircraft and specialized
+vehicle types. - Animation and audio polish. - Accessibility and
+difficulty refinement. - Save migration and recovery hardening. -
+Performance optimization and scalability. - QA, balancing, localization
+readiness, and release preparation.
 
 ### Explicitly deferred until justified
 
 -   Multiplayer or co-op.
--   Large-scale vehicle simulation.
+-   Large-scale ambient traffic simulation.
 -   Fully simulated ballistic wind and atmospheric physics.
 -   Complex construction at arbitrary world scale.
 -   Fully voiced procedural dialogue for every NPC.
@@ -1488,11 +1592,17 @@ The first shippable core experience must include:
 7.  Human NPCs with needs, dispositions, and meaningful interaction.
 8.  At least one usable companion system.
 9.  Basic reputation and memory consequences.
-10. Dynamic day/night and impactful weather.
+10. True-to-life dawn, morning, daytime, evening, dusk, and night cycles,
+    plus complex, impactful weather.
 11. Shelter, storage, scavenging, and basic crafting/repair.
 12. Persistent world state.
 13. Permanent survivor death and new survivor selection.
 14. Stable save/load and acceptable performance.
+15. Survival-mode loot scarcity that makes useful supplies difficult and
+    rare to find.
+16. Distinct animation styles for each melee weapon type.
+17. Initial usable vehicle support, with the full roster described in
+    Section 20 delivered in planned later phases.
 
 Anything not required to validate or deliver these pillars is secondary.
 
@@ -1623,7 +1733,8 @@ silently assumed:
     exposed.
 8.  **Narrative structure:** Pure sandbox, authored campaign framework,
     or hybrid.
-9.  **Vehicles:** Whether they are required for the initial release.
+9.  **Vehicles:** Implementation sequence and simulation depth for the
+    required vehicle roster.
 10. **Target hardware:** Minimum and recommended PC specifications and
     performance targets.
 11. **Content scale:** Expected NPC population, settlement count,

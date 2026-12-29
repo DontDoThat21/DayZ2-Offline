@@ -8,8 +8,17 @@ Status legend: `[ ]` not started, `[~]` in progress, `[x]` complete.
 
 ## Phase 0 - Pre-production and technical validation
 
-The active milestone is **Phase 0**. Work proceeds in the order below unless
-profiling or a prototype disproves that priority.
+The active milestone is **Phase 0**. Section numbers identify work, not
+priority. For open-ended development, follow `COPILOT.md`: **0.14 world
+blockout first**, then 0.6 survival, 0.8 environment and 0.7 living world.
+Start with a shoreline spawn and one playable route inland. Implement
+dependencies as needed; do not wait for hardware decisions.
+
+**Deferred: 0.2, 0.10 and performance captures in 0.8.** Before selecting
+these, verify the playable route meets `PROJECT-SCOPE.md` section 22.5 and
+record the map, route and active systems here. Until then, skip benchmark
+runs, tooling and optimization unless explicitly requested. Targeted
+diagnosis of a reproducible gameplay blocker is not a benchmark task.
 
 ### 0.1 Core design and technical architecture
 
@@ -81,25 +90,26 @@ Persistence boundaries:
 - Schema versions are explicit and migrations are required before release.
 - UI, presentation, navigation caches, and derived values are not persisted.
 
-### 0.2 Target hardware and performance budgets
+### 0.2 Target hardware and performance budgets (deferred)
 
 Status: `[~]`
 
 - [~] Set target minimum and recommended PC specifications.
 - [~] Define frame-rate, frame-time, loading, and memory budgets.
-- [ ] Record render scalability and streaming performance budgets.
-- [ ] Create a representative benchmark scene and baseline capture.
-- [ ] Set the high-end reference target to an RTX 5080 / Ryzen 9 7950X3D-class
-  PC 32GB DDR5 Ram (or equivalent), and define benchmark resolution and quality settings.
+- [x] Record render scalability and streaming performance budgets.
+- [x] Automate and verify the existing combat arena comparison baseline.
+- [ ] Capture a baseline on the representative Survival route once ready.
+- [x] Set the high-end reference target to an RTX 5080 / Ryzen 9 7950X3D-class
+  PC with 32 GB DDR5 (or equivalent), and define benchmark resolution and quality settings.
 - [ ] Pursue sustained 120 FPS at the reference target while retaining high or
   very-high visual quality.
 - [ ] Maintain a stable 60 FPS minimum in demanding representative benchmark
   scenes, with acceptable frame pacing.
 
-Working budget rules until hardware decisions are validated:
+Budget rules after benchmark readiness:
 
-- Capture the project before rendering changes; this is the comparison
-  baseline, not a quality target.
+- Capture the representative route before performance tuning, not before
+  building the environment.
 - Treat sustained 120 FPS as the desired goal and stable 60 FPS as the minimum
   performance floor for demanding representative scenes.
 - Record both average frame time and 1%/0.1% low frame time.
@@ -109,15 +119,47 @@ Working budget rules until hardware decisions are validated:
 - Do not declare an item complete until the benchmark scenario and capture
   settings are reproducible.
 
+**Historical arena control only.** Not a development prerequisite or a
+required check. If explicitly requested, run from the repository root with Python 3.11
+and UE 5.9, substituting the local editor path. Leave the game window visible
+and do not supply player input. Use the same background load for comparisons.
+
+```powershell
+python Tools\benchmark.py --editor "C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" --check
+```
+
+The runner launches one standalone Development `-game` process per preset.
+Use `--preset High` for one pass. Each run prints its `Saved\Benchmarks`
+directory. `--analyze <run-directory>` replaces `--editor <path>` to rebuild
+the per-preset `report.json` from `game.log` and `frames.csv`. Keep raw files
+local: they include machine identifiers and paths. Invalid captures fail;
+`--check` also returns nonzero for budget misses after all requested passes.
+
+Reference: 2560 x 1440 windowed, 100% screen percentage, DX12 SM6, TSR,
+dynamic resolution and VSync off, uncapped, no frame generation. All eleven
+non-resolution scalability groups are set and read back as 0/1/2, not left
+to editor defaults. The project renderer and startup map are unchanged.
+
+| Arena regression limit | Low | Medium | High (reference) |
+| --- | ---: | ---: | ---: |
+| Streamed mip ceiling (MiB) | 400 | 600 | 800 |
+| Lumen GI / reflections allowed | no / no | yes / no | yes / yes |
+| Shadow quality (`r.ShadowQuality`) | 0 | 3 | 5 |
+
+For **each view** at each preset, target mean <= 8.33 ms, slowest 1% mean
+<= 11.11 ms, slowest 0.1% mean <= 16.67 ms and no frame over 33.33 ms
+(exact 120/90/60/30 FPS intervals). Limit peak process physical usage to
+4096 MiB, streamed wanted + cached mips to the effective pool, and game-thread
+render-asset waits and async loading flushes to 2 ms each. Allow 2 s for
+`LoadMap` with warm caches, excluding engine startup. These are regression
+limits for this small map, not production memory or open-world loading limits.
+
 Required hardware decisions before the budget can be finalized:
 
 - Minimum GPU, CPU, RAM, and storage class.
 - Recommended GPU, CPU, RAM, and storage class.
-- High-end reference PC class and the resolution/quality settings used to
-  validate its performance target.
 - Supported operating system and DirectX configuration.
-- Target monitor resolution and refresh rate.
-- Acceptable loading and streaming thresholds.
+- Shipping monitor targets and acceptable open-world load/streaming thresholds.
 
 ### 0.3 First-person and third-person movement
 
@@ -191,6 +233,8 @@ Prototype direction:
 Status: `[~]`
 
 - [ ] Prototype wind-up, impact, recovery, and disengagement phases.
+- [ ] Give each melee weapon type a distinct, recognizable animation and
+  handling style.
 - [ ] Validate consistent hit detection and readable attack telegraphs.
 - [ ] Verify stamina, foot positioning, and recovery are consequential.
 - [ ] Test accessibility-adjusted reaction and damage settings.
@@ -244,9 +288,12 @@ Prototype direction:
 ### 0.8 Weather and lighting visual test
 
 - [ ] Create one clear weather transition.
+- [ ] Validate a true-to-life dawn, morning, daytime, evening, dusk, and night
+  cycle, including plausible sun, sky, lighting, shadows, and seasonal daylight.
 - [ ] Verify lighting, sky, shadow, and audio respond coherently.
 - [ ] Verify weather changes an observable survival choice.
-- [ ] Capture visual and performance baselines.
+- [ ] Verify the visual transition in gameplay.
+- [ ] Capture performance only after section 22.5 readiness.
 
 ### 0.9 Save/load architecture spike
 
@@ -274,13 +321,45 @@ Validated in Unreal Editor 5.9:
 - An unsupported schema (`999`) was identified and rejected.
 - A mismatched prototype integrity checksum was identified and rejected.
 
-### 0.10 Representative environment benchmark
+### 0.10 Representative environment benchmark (deferred)
 
-- [ ] Define benchmark route and scenario.
-- [ ] Capture CPU, GPU, frame-time, memory, and loading baselines.
+The completed arena checks below are historical controls, not progress
+toward validating Survival performance. Do not repeat them by default.
+
+- [x] Define the repeatable combat arena control route and scenario.
+- [x] Capture CPU, GPU, frame-time, memory, and loading baselines for the control.
+- [ ] Repeat in a representative environment with traversal, weather and AI.
 - [ ] Evaluate Nanite, Lumen, virtual shadows, and streaming against the target
   budget.
-- [ ] Record findings before content expansion.
+- [x] Record control findings before content expansion.
+
+`Tools\benchmark.py` visits the approach, west crates, overhead view and
+east reverse view of `/Game/Variant_Combat/Lvl_Combat` in ghost mode.
+It warms all four views, then measures CSV frames 1200-5999 inclusive
+(1200 per view, including cuts). It checks scheduled events and actual pawn
+positions. Frame counts, not wall-clock durations, are fixed. FPS is the
+reciprocal of mean frame time; lows invert the mean of the slowest 48 and
+5 frames respectively, rounding sample counts up.
+
+2026-12-29: two complete passes, UE 5.9.0 CL 61469031, Windows 11,
+RTX 5080 driver 621.14, Ryzen 9 7950X3D, **64 GiB** DDR5-6000 rather than
+the 32 GB target, project on SATA SSD. Second pass below; CPU columns are
+game/render/RHI thread means in ms and overlap, not additive.
+
+| Preset | FPS | Mean ms | 1% / 0.1% ms | CPU ms | GPU ms | Load s | Process peak MiB | Streamed / non-streamed mip peaks MiB | Max stream wait ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Low | 390.2 | 2.56 | 3.79 / 4.93 | 1.08 / 2.56 / 1.03 | 1.96 | 0.967 | 3180 | 9.58 / 54.16 | 0.129 |
+| Medium | 243.5 | 4.11 | 5.60 / 6.33 | 1.31 / 4.10 / 1.81 | 3.28 | 0.963 | 3298 | 16.22 / 60.91 | 0.063 |
+| High | 191.7 | 5.22 | 7.07 / 8.04 | 1.40 / 5.21 / 1.98 | 4.62 | 0.957 | 3371 | 16.22 / 54.16 | 0.064 |
+
+First pass: 352.5 / 230.1 / 192.3 FPS. Both passes met all arena limits;
+no measured frame exceeded 16.67 ms. Low varied substantially more than
+High, so repeat comparisons before attributing small gains to changes.
+Map loading precedes quality overrides; load times are not preset effects.
+Nanite and virtual shadows were enabled globally, but enablement does not
+prove asset usage. The whole preset changes together, so these results
+cannot isolate Lumen or shadow costs. The arena does not stress streaming,
+crowds, dense settlements or weather and cannot establish the gameplay floor.
 
 ### 0.11 Starting-mode and save-flow design
 
@@ -292,6 +371,8 @@ Validated in Unreal Editor 5.9:
   save with its map.
 - [ ] Define the initial large-map shoreline start and the inland progression
   for better loot, gear, vehicles, and opportunities.
+- [ ] Define Survival's scarce, difficult loot baseline, comparable in overall
+  challenge to DayZ, while keeping City mode substantially more abundant.
 - [ ] Define City mode's weapon selection, increased infected population, and
   higher loot availability.
 
@@ -302,6 +383,62 @@ Validated in Unreal Editor 5.9:
 - [ ] Define rebinding for every gameplay action, primary and alternate
   bindings, conflict handling, profile persistence, and reset-to-defaults.
 
+### 0.13 Vehicle roster and availability design
+
+- [ ] Plan phased support for bicycles, cars, planes, helicopters, trucks,
+  motorcycles, dirt bikes, and other region-appropriate vehicles.
+- [ ] Define rare world availability and condition distributions in which most
+  vehicles need work, but some are serviceable.
+
+### 0.14 Initial Survival map design
+
+- [x] Build and verify the first playable segment in PIE: spawn on the
+  shoreline, walk inland to a landmark, then return across a streaming
+  boundary without missing terrain, collision gaps or a level change.
+- [ ] Set the map's geographic inspiration, climate, dimensions, and target
+  traversal times.
+- [ ] Block out the shoreline arrival belt, coastal settlements, rural/
+  wilderness interior, regional hubs, and high-value inland locations.
+- [ ] Place major points of interest and tune loot, supplies, infected, wildlife,
+  human groups, and shelter opportunities by region.
+- [ ] Connect multiple coast-to-interior corridors with roads, trails, crossings,
+  landmarks, bottlenecks, and viable alternate routes.
+- [ ] Design valid shoreline spawn areas that avoid unavoidable immediate
+  threats and do not guarantee stocked starting locations.
+- [ ] Fit vehicle routes and infrastructure to the setting, including service
+  roads and plausible airstrips or landing areas where appropriate.
+- [ ] Validate time/weather effects, route viability, map scale, loot scarcity
+  and functional streaming in the blockout. Defer performance to 0.10.
+
+**Playable slice: Breakwater Coast.** Open
+`/Game/ThirdPerson/Survival/World/Lvl_SurvivalCoast` and choose **Default
+Player Start** for PIE. From Drift Beach, follow the gravel service road past
+Tide Station and Alder Junction to the Breakwater Relay tower. On the way
+back, take the signed Ridge Loop north of the service road; it rejoins the
+road near Alder Junction. The relay is about 1.1 km from the start by road.
+The existing template startup maps are unchanged.
+
+The 1.764 x 1.008 km blockout uses an editable Landscape with a `GravelTrack`
+paint layer, 28 spatial Landscape proxies, and a 2D World Partition grid
+with 252 m cells and a 325 m loading range. Two built HLOD tiers provide
+distant scenery after the full-detail cells stream out. The shoreline,
+coastal shelter, wooded interior, and relay yard are in the same map. The sea
+is visual only; the slice does not include swimming, loot, AI, vehicles,
+weather transitions, additional spawns, or a Survival menu.
+
+Verified in UE 5.9 PIE at normal movement speed with the existing
+third-person pawn and no teleports. The Tide Station and its shore terrain
+unloaded by the time the pawn reached the relay; the relay and inland
+terrain streamed in. On the return via Ridge Loop, the original shore
+proxies reloaded and the relay unloaded. The pawn stayed grounded on the
+same map, crossing eight Landscape proxies. Distant HLODs were loaded at
+both ends. Separately, 8,598 half-meter collision traces passed across
+the main road, Ridge Loop, and proxy seams after reopening the saved map.
+A Windows cook of this map completed with no errors or warnings and included
+all 64 generated source and HLOD streaming levels. These are functional
+checks, not the representative benchmark from section 22.5 of
+`PROJECT-SCOPE.md`.
+
 ## Phase 0 exit criteria
 
 - [ ] Both perspectives are viable.
@@ -310,6 +447,8 @@ Validated in Unreal Editor 5.9:
 - [ ] Starting-mode and save-flow design is validated.
 - [ ] Survival map selection and map-specific save/resume behavior are
   validated.
+- [ ] The initial map blockout and coast-to-interior progression plan are
+  reviewed and validated.
 - [ ] Performance risks are understood.
 - [ ] A grounded, photorealistic visual quality target is validated.
 - [ ] Representative gameplay sustains the target performance on the
@@ -331,6 +470,8 @@ Validated in Unreal Editor 5.9:
   saved sessions; initially, one very large map is available.
 - [ ] The initial map starts survivors on the shoreline, with better loot,
   gear, vehicles, and opportunities increasingly available inland.
+- [ ] Survival-mode loot is difficult and rare to find; City mode is an
+  intentional higher-abundance exception.
 - [ ] City mode starts in an urban environment with a player-chosen weapon,
   substantially more infected, and more common loot than Survival mode.
 - [ ] Explorable, contiguous survival region.
@@ -342,11 +483,22 @@ Validated in Unreal Editor 5.9:
 - [ ] Human NPC needs, dispositions, and meaningful interaction.
 - [ ] One usable companion system.
 - [ ] Basic reputation and memory consequences.
-- [ ] Dynamic day/night and impactful weather.
+- [ ] A true-to-life dawn, morning, daytime, evening, dusk, and night cycle,
+  alongside complex, impactful weather.
+- [ ] Distinct animation styles for each melee weapon type.
+- [ ] Initial usable vehicle support; vehicles are rare, most need work, and
+  some are serviceable without major repairs.
 - [ ] Shelter, storage, scavenging, and basic crafting/repair.
 - [ ] Persistent world state.
 - [ ] Permanent survivor death and new-survivor selection.
 - [ ] Stable save/load and acceptable performance.
+
+## Later-phase requirements
+
+- [ ] Expand usable vehicles to include bicycles, cars, planes, helicopters,
+  trucks, motorcycles, dirt bikes, and other region-appropriate types.
+- [ ] Keep vehicles rare throughout the world, with most needing repairs, fuel,
+  parts, or recovery while some remain serviceable.
 
 ## Pre-production decisions required
 
@@ -358,7 +510,7 @@ Validated in Unreal Editor 5.9:
 - [ ] Save policy.
 - [ ] Difficulty model.
 - [ ] Narrative structure.
-- [ ] Vehicle scope.
+- [ ] Vehicle implementation sequence and simulation depth.
 - [ ] Target hardware.
 - [ ] Content scale.
 - [ ] Production constraints.
