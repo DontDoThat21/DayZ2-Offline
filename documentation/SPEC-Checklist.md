@@ -116,7 +116,7 @@ Required hardware decisions before the budget can be finalized:
 - [x] Implement or verify a first-person camera and movement mode.
 - [x] Verify context-switching or perspective selection behavior.
 - [x] Test basic movement and jumping in both perspectives.
-- [ ] Test crouching, character collision, and camera collision in both perspectives.
+- [~] Test crouching, character collision, and camera collision in both perspectives.
 - [ ] Ensure perspective parity for survival and inventory rules.
 
 The prototype starts in third-person. Press **V** or click the **right stick**
@@ -124,6 +124,14 @@ to switch perspectives without replacing `BP_ThirdPersonCharacter`. Verified in
 Play-in-Editor on `Lvl_ThirdPerson`: default camera, both switch bindings,
 first-person look, movement and jumping in both views, and restoration of the
 third-person camera.
+
+Crouch prototype: `BP_ThirdPersonCharacter` now binds `IA_Crouch` to
+`Character.Crouch` on Started and `Character.UnCrouch` on Completed.
+`IMC_Default` maps C to `IA_Crouch`; the character movement component has a
+300 uu/s crouched speed and 40 uu crouched half-height. PIE compilation
+succeeded, but the automated crouch-state probe has not yet confirmed a
+crouched state, so character/camera collision and perspective parity remain
+manual verification work.
 
 ### 0.4 Weapon handling prototype
 
