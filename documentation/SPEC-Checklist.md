@@ -158,6 +158,13 @@ Prototype direction:
 - Fire consumes one round and applies pitch/yaw recoil. Aim and reload are
   distinct input states, and reload transfers only the available rounds needed
   to fill the magazine.
+- PIE validation also confirmed the recoil and ammunition variables are exposed
+  on the character CDO. Added a tunable `FireInterval` and `IsFireCooldown`
+  state to prevent the firearm prototype from accepting fire inputs faster than
+  its mechanical cadence.
+- Asset validation checked the character, map, and fire/aim/reload input assets:
+  5/5 valid, with no warnings or errors. PIE also started the default map and
+  reached its warmup state successfully.
 - PIE verification reached the Blueprint handlers for fire, aim, and reload.
   Final ammo-state, recovery, dry-fire, and diagnostic feedback checks remain.
 
