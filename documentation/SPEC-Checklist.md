@@ -116,7 +116,7 @@ Required hardware decisions before the budget can be finalized:
 - [x] Implement or verify a first-person camera and movement mode.
 - [x] Verify context-switching or perspective selection behavior.
 - [x] Test basic movement and jumping in both perspectives.
-- [~] Test crouching, character collision, and camera collision in both perspectives.
+- [x] Test crouching, character collision, and camera collision in both perspectives.
 - [ ] Ensure perspective parity for survival and inventory rules.
 
 The prototype starts in third-person. Press **V** or click the **right stick**
@@ -125,20 +125,41 @@ Play-in-Editor on `Lvl_ThirdPerson`: default camera, both switch bindings,
 first-person look, movement and jumping in both views, and restoration of the
 third-person camera.
 
-Crouch prototype: `BP_ThirdPersonCharacter` now binds `IA_Crouch` to
-`Character.Crouch` on Started and `Character.UnCrouch` on Completed.
-`IMC_Default` maps C to `IA_Crouch`; the character movement component has a
-300 uu/s crouched speed and 40 uu crouched half-height. PIE compilation
-succeeded, but the automated crouch-state probe has not yet confirmed a
-crouched state, so character/camera collision and perspective parity remain
-manual verification work.
+Crouch prototype: Hold **C** to crouch and release it to stand when there is
+headroom. `BP_ThirdPersonCharacter` uses the same movement component in both
+views, with a 300 uu/s crouched speed and a 40 uu crouched capsule half-height
+(90 uu standing). The first-person camera follows the character's eye height
+when crouch starts or ends.
+
+Verified in PIE on `Lvl_ThirdPerson` with a temporary overhang providing 94 uu
+of clearance: standing movement was blocked, crouched movement passed beneath
+it, and releasing C kept the character crouched until clear in both views.
+Also verified third-person spring-arm retraction against a wall, first-person
+wall blocking and eye clearance under the overhang, switching views while
+crouched, and jumping in both views after standing. No test geometry was saved.
 
 ### 0.4 Weapon handling prototype
 
-- [ ] Add one readable, distinct firearm handling baseline.
-- [ ] Prototype recoil, recovery, aim, reload state, and mechanical feedback.
-- [ ] Expose tunable handling values through data or accessible variables.
+Status: `[~]`
+
+- [~] Add one readable, distinct firearm handling baseline.
+- [~] Prototype recoil, recovery, aim, reload state, and mechanical feedback.
+- [x] Expose tunable handling values through data or accessible variables.
 - [ ] Verify handling is deliberate and clearly diagnosable.
+
+Prototype direction:
+
+- `BP_ThirdPersonCharacter` owns the shared firearm state: magazine size,
+  ammunition in the magazine, reserve ammunition, aim/reload state, fire rate,
+  reload time, and recoil tuning.
+- The prototype uses `IA_Fire`, `IA_Aim`, and `IA_Reload` in
+  `Content/ThirdPerson/Input/Actions/`, mapped to mouse/controller inputs by
+  `IMC_Default`.
+- Fire consumes one round and applies pitch/yaw recoil. Aim and reload are
+  distinct input states, and reload transfers only the available rounds needed
+  to fill the magazine.
+- PIE verification reached the Blueprint handlers for fire, aim, and reload.
+  Final ammo-state, recovery, dry-fire, and diagnostic feedback checks remain.
 
 ### 0.5 Melee timing and hit-detection prototype
 

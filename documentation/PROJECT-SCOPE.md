@@ -400,6 +400,17 @@ feel the difference between being prepared and being surprised.
 The intended handling standard is grounded and tactical, with credible
 weapon behavior rather than arcade shooting.
 
+The firearm catalog should be based on identifiable real-world models and
+variants, with visual and mechanical fidelity to each chosen reference.
+Its eventual breadth should be comparable to the familiar firearm range in
+*DayZ Standalone* and the *DayZ Arma 2 mod*, developed in phases rather than
+treated as a requirement to reproduce either game's assets or complete
+catalog at launch. Representative references include the AK-47, AK-74,
+AKS-74U, FAL, M16, M4A1, and M4A3, alongside real-world counterparts for
+other firearm categories represented in those games. Do not add fictional
+firearms; gameplay tuning may simplify real behavior but must preserve each
+weapon's recognizable identity and meaningful limitations.
+
 Weapon characteristics: - Distinct handling, weight, balance, and sight
 picture. - Recoil impulse and recovery. - Mechanical state and weapon
 condition. - Magazine capacity and ammunition compatibility. - Reload
@@ -477,6 +488,9 @@ death.
 -   Stamina and physical condition.
 -   Balance, footing, and terrain.
 -   Weapon mass, leverage, sharpness, durability, and grip.
+-   Melee weapons should use identifiable real-world designs and handling,
+    including options such as brass knuckles, knives, hatchets, axes, and
+    blunt tools; do not introduce fantasy weapons.
 -   Defensive posture, evasion, interruption, and disengagement.
 -   Grappling or close-contact struggle where feasible.
 -   Multiple attackers create rapidly escalating danger.
@@ -1319,12 +1333,13 @@ experience.
 Include: - One compact but varied region. - One safe-ish shelter and
 several dangerous locations. - Player movement and perspective
 switching. - Basic inventory and equipment. - Hydration, nutrition,
-fatigue, temperature, and injury. - A limited set of firearms and melee
-weapons. - Basic infected archetypes and group attraction. - Wildlife
-presence. - A small set of human NPCs with distinct dispositions. -
-Basic trading and one companion path. - Day/night and a small set of
-impactful weather states. - Persistent world save/load. - Permanent
-death and new survivor start flow.
+fatigue, temperature, and injury. - A representative set of real-world
+firearms and melee weapons, with the broader catalog added in phases. -
+Basic infected archetypes and group attraction. - Wildlife presence. - A
+small set of human NPCs with distinct dispositions. - Basic trading and
+one companion path. - Day/night and a small set of impactful weather
+states. - Persistent world save/load. - Permanent death and new survivor
+start flow.
 
 Exit criteria: - A complete short survival campaign is playable. - The
 player can die and continue in the same world. - At least one emergent
