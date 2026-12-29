@@ -112,11 +112,18 @@ Required hardware decisions before the budget can be finalized:
 
 ### 0.3 First-person and third-person movement
 
-- [ ] Validate the existing third-person character as a movement baseline.
-- [ ] Implement or verify a first-person camera and movement mode.
-- [ ] Verify context-switching or perspective selection behavior.
-- [ ] Test movement, jumping, crouching, collision, and camera collision.
+- [x] Validate the existing third-person character as a movement baseline.
+- [x] Implement or verify a first-person camera and movement mode.
+- [x] Verify context-switching or perspective selection behavior.
+- [x] Test basic movement and jumping in both perspectives.
+- [ ] Test crouching, character collision, and camera collision in both perspectives.
 - [ ] Ensure perspective parity for survival and inventory rules.
+
+The prototype starts in third-person. Press **V** or click the **right stick**
+to switch perspectives without replacing `BP_ThirdPersonCharacter`. Verified in
+Play-in-Editor on `Lvl_ThirdPerson`: default camera, both switch bindings,
+first-person look, movement and jumping in both views, and restoration of the
+third-person camera.
 
 ### 0.4 Weapon handling prototype
 
