@@ -237,6 +237,15 @@ loot rooms.
 
 #### Initial map design plan
 
+**Immediate playable target: the Breakwater supply run.** Start at Tide
+Station, search roadside cases for ammunition, water and bandages, recover
+a radio part at Breakwater Relay and return alive. Use a simple item list
+without weight or a grid. Ten infected share one sight, noise and pursuit
+model; firing should attract nearby threats. Death and delivery both end
+the run and offer a fresh start. Validate in a packaged Windows game.
+This short station start is specific to the slice, not a replacement for
+the eventual shoreline starts below.
+
 Design the first Survival map as one continuous, very large region with a
 clear coast-to-interior progression. The exact geographic inspiration,
 climate, dimensions, and traversal-time targets remain pre-production

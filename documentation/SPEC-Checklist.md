@@ -9,10 +9,8 @@ Status legend: `[ ]` not started, `[~]` in progress, `[x]` complete.
 ## Phase 0 - Pre-production and technical validation
 
 The active milestone is **Phase 0**. Section numbers identify work, not
-priority. For open-ended development, follow `COPILOT.md`: **0.14 world
-blockout first**, then 0.6 survival, 0.8 environment and 0.7 living world.
-Start with a shoreline spawn and one playable route inland. Implement
-dependencies as needed; do not wait for hardware decisions.
+priority. The current playable target is the **Breakwater supply run** in
+0.14. Implement dependencies as needed; do not wait for hardware decisions.
 
 **Deferred: 0.2, 0.10 and performance captures in 0.8.** Before selecting
 these, verify the playable route meets `PROJECT-SCOPE.md` section 22.5 and
@@ -474,18 +472,40 @@ crowds, dense settlements or weather and cannot establish the gameplay floor.
 
 **Playable slice: Breakwater Coast.** Open
 `/Game/ThirdPerson/Survival/World/Lvl_SurvivalCoast` and choose **Default
-Player Start** for PIE. From Drift Beach, follow the gravel service road past
-Tide Station and Alder Junction to the Breakwater Relay tower. On the way
+Player Start** for PIE. From Tide Station, follow the gravel service road past
+Alder Junction to the Breakwater Relay tower. On the way
 back, take the signed Ridge Loop north of the service road; it rejoins the
-road near Alder Junction. The relay is about 1.1 km from the start by road.
-The existing template startup maps are unchanged.
+road near Alder Junction. The relay is about 1 km from the station by road.
+The game defaults to the Coast; the editor startup map remains the template.
+
+**Breakwater supply run** (`Source/DayZ2Offline/RelayRun.cpp`): build the
+`DayZ2OfflineEditor` Development target before opening the project. The
+runtime module uses the existing survivor, firearm and condition Blueprints.
+K/L still save and load conditions only; the run resets on restart.
+
+- [x] Ten infected, sight and sound, pursuit, gunfire, health and death.
+- [x] Search orange cases with **F / Y**. Reload with **R**; use water with
+  **1 / LB** and bandages with **2 / RB**.
+- [x] Take the relay part back to the station tank. **Enter / Start**
+  restarts after victory or death.
+- [x] Road depots, barricades and dynamic navigation to the relay.
+- [x] Sound, hit feedback, animated infected and packaged Windows gameplay.
+
+**Win64 Development verification:** Automated Enhanced Input drove the
+packaged survivor from Tide Station around the road patrols, behind the
+relay guards and back with the part. This used accelerated game time and
+no teleports. All ten infected spawned; delivery showed Signal Restored,
+and Enter started a clean run. Separate encounter checks used positioned
+starts: a shot at 36 m drew an infected from beyond sight range, two hits
+killed one, a case supplied rounds, water and a usable dressing, and
+repeated strikes produced death and a working restart.
 
 The 1.764 x 1.008 km blockout uses an editable Landscape with a `GravelTrack`
 paint layer, 28 spatial Landscape proxies, and a 2D World Partition grid
 with 252 m cells and a 325 m loading range. Two built HLOD tiers provide
 distant scenery after the full-detail cells stream out. The shoreline,
 coastal shelter, wooded interior, and relay yard are in the same map. The sea
-is visual only; the slice does not include swimming, loot, AI, vehicles,
+is visual only; the slice does not include swimming, vehicles,
 weather transitions, additional spawns, or a Survival menu.
 
 Verified in UE 5.9 PIE at normal movement speed with the existing
