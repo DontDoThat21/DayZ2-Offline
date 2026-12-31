@@ -210,12 +210,26 @@ Build a contiguous, explorable region with a strong sense of geography
 and believable travel distances. The setting should support rural,
 suburban, industrial, forest, and small-town environments.
 
+The initial region should feel like a lived-in part of the United States:
+survival-scale houses and interiors, residential streets, towns and cities,
+roadside businesses, utilities, and recognizable local infrastructure.
+Buildings and neighborhoods should contain plausible household furnishings
+and searchable supplies rather than serving as empty scenery.
+
 The initial Survival map is one very large, contiguous coast-to-inland
 world. New survivors spawn along the shoreline, with routes leading
 inward to progressively better loot, gear, vehicles, and other
 opportunities. The Survival menu supports selecting from multiple maps
 and their sessions/saves, but initially offers this one map. A saved
 session must retain its map identity and resume in that map.
+
+The first map begins on the day the infection emerges. The outbreak spreads
+through the region over time while an initially active military response
+gradually loses control. The world should reflect that unfolding collapse:
+civilian activity, emergency response and ordinary services may still be
+present early, with changing danger, disruptions and infrastructure failures
+as events progress. Do not start the world as if the outbreak had already
+ended or society had long since collapsed.
 
 Survival-mode loot is scarce and difficult to find across the world.
 Higher-value inland locations improve the chance of finding useful gear
@@ -237,14 +251,14 @@ loot rooms.
 
 #### Initial map design plan
 
-**Immediate playable target: the Breakwater supply run.** Start at Tide
-Station, search roadside cases for ammunition, water and bandages, recover
-a radio part at Breakwater Relay and return alive. Use a simple item list
-without weight or a grid. Ten infected share one sight, noise and pursuit
-model; firing should attract nearby threats. Death and delivery both end
-the run and offer a fresh start. Validate in a packaged Windows game.
-This short station start is specific to the slice, not a replacement for
-the eventual shoreline starts below.
+**Immediate playable target: open-ended survival on Breakwater Coast.**
+The player explores, scavenges, manages needs, avoids or fights infected,
+and survives for as long as possible. There is no required radio delivery
+or victory objective. Prioritize a credible environment, player and infected
+models, weapon presentation, footsteps and other survival audio alongside
+the basic survival loop. The current station start, basic inventory and
+small population are temporary prototype constraints, not the finished game.
+Validate the slice in a packaged Windows game.
 
 Design the first Survival map as one continuous, very large region with a
 clear coast-to-interior progression. The exact geographic inspiration,
@@ -391,12 +405,19 @@ Avoid presenting every internal variable as a separate meter. Group
 related information into clear condition states and explain what is
 causing deterioration.
 
+Needs should deplete at a plausible, unhurried pace rather than forcing
+constant eating or drinking during a short trip. Stamina should be consumed
+only while running, not while walking or standing still.
+
 ### 5.2 Nutrition and food
 
 -   Food types have calories and broad nutritional properties.
 -   Hunger is distinct from nutritional deficiency.
 -   Food can be raw, cooked, spoiled, contaminated, preserved, or
     stored.
+-   Homes and businesses can contain refrigerators and freezers with
+    perishable food. Cold storage slows spoilage only while powered; food
+    left without power warms and spoils over time.
 -   Cooking requires suitable tools, fuel, time, and a safe-enough
     location.
 -   Food preparation can create noise, light, smoke, and scent.
@@ -487,6 +508,9 @@ without pretending to be a complete real-world medical simulator.
 -   Secure an existing structure or establish a defensible camp.
 -   Barricades, doors, windows, lighting, storage, cooking, water, and
     sleeping arrangements matter.
+-   Grid power can remain on early in a new world and later fail. Working
+    lights and refrigeration require grid power or a local generator with
+    fuel; generator operation should create appropriate noise and risk.
 -   Structures have vulnerabilities and maintenance needs.
 -   Noise, light, smoke, traffic, and visible activity can reveal a
     base.
@@ -1368,6 +1392,14 @@ with strong material definition, natural lighting, credible scale, and
 restrained color grading. Realism should remain coherent across visual
 presentation and physical interaction; avoid a visibly stylized
 appearance that undermines the intended immersion.
+
+#### Model creation workflow
+
+Use Blender and Tripo MCP for model creation and editing. Prefer Blender's
+headless mode for tasks suitable for automated modeling, editing, or export;
+use its graphical interface when visual inspection or manual work requires it.
+Import and integrate the resulting assets through Unreal Editor, preserving the
+project's asset naming and organization conventions.
 
 ### 23.2 Environment art
 

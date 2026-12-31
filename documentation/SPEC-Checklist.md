@@ -9,8 +9,10 @@ Status legend: `[ ]` not started, `[~]` in progress, `[x]` complete.
 ## Phase 0 - Pre-production and technical validation
 
 The active milestone is **Phase 0**. Section numbers identify work, not
-priority. The current playable target is the **Breakwater supply run** in
-0.14. Implement dependencies as needed; do not wait for hardware decisions.
+priority. The current playable target is **open-ended survival on Breakwater
+Coast** in 0.14, not a mandatory relay mission. Prioritize credible models,
+weapons, audio, environments and survival gameplay. Implement dependencies as
+needed; do not wait for hardware decisions.
 
 **Deferred: 0.2, 0.10 and performance captures in 0.8.** Before selecting
 these, verify the playable route meets `PROJECT-SCOPE.md` section 22.5 and
@@ -278,12 +280,67 @@ Prototype direction:
   **E** / **D-pad Up** to drink from the test tank and **T** / **D-pad Down**
   to start an eight-second sheltered rest. Moving interrupts rest.
 - [x] Save with **K** / **D-pad Left** and load with **L** / **D-pad Right**.
-  The existing SaveGame prototype restores both values and their recorded
-  causes, not player position.
-- [ ] Prototype nutrition, temperature, and injury. Full sleep and water
-  quality are also outside this playable slice.
+  The existing SaveGame prototype restores hydration, fatigue, wetness, and
+  optional nutrition, not player position.
+- [x] Prototype food energy and a lootable ration, including keyboard and
+  controller consumption and a hunger warning.
+- [ ] Prototype temperature and injury. Full sleep and water quality are
+  also outside this playable slice.
+- [x] Implement and verify stamina that drains only while running, with a
+  readable UI and recovery when not running.
 
-**PIE verification:** Walking from Drift Beach to Tide Station lowered
+Travel balance: `BP_SurvivalConditions` now defaults to 2 hydration lost
+and 4 fatigue gained per kilometer, before the existing exposure multiplier.
+The new `TravelHydrationPerKilometer` and `TravelFatiguePerKilometer`
+variables control these rates; the older per-meter variables are retained
+for compatibility but no longer drive travel. Direct Blueprint function
+checks covered a stationary update, one kilometer, and value clamping. In
+Coast PIE, holding forward traveled about 23 m and decreased hydration by
+0.047; fatigue increased by 0.163 with exposure active. An end-to-end Coast
+playtest of this balance is still needed.
+
+**Sprint stamina:** Hold **Left Shift / L3** while moving on the ground to
+run at 1.4 times the current travel pace. Stamina drains at 5 points per
+second while running and recovers at up to 10 per second otherwise. It is separate
+from long-term fatigue and is not included in the condition-only save.
+Standing, walking, and crouched movement do not drain it. On exhaustion, the
+player must release the run control before sprinting again; the survival panel
+shows the current value and that instruction.
+
+**PIE verification:** Standing with run held, walking, and crouched movement
+left stamina unchanged; keyboard and gamepad sprint drained it, and stopping
+recovered it. A forced exhaustion check confirmed sprint remains locked while
+the control is held and unlocks after release. The stamina readout and
+exhaustion instruction were visible, and sprint also worked in first person.
+The six related assets validated without warnings or errors.
+
+**Nutrition prototype:** Food energy starts at 85/100 and falls by 2.16
+points per hour at normal game speed. Supply cases award rations, consumed
+with **3 / Back** for up to 25 points. Food energy is included in condition
+saves; older saves without it retain the current value, and out-of-range values
+are rejected. Below 30 food energy or hydration, stamina recovery gradually
+decreases to half speed at zero. Only the worse penalty applies, and stamina
+still drains only while sprinting. The condition warnings explain the effects.
+Headless checks verified decay, clamping, save/load, old-save compatibility,
+invalid-value rejection, and loading the Coast map after a normal editor
+rebuild. Positioned, slowed PIE checks verified two case
+pickups, eating with each binding, the food-energy display and hunger warning,
+and preserving a ration at exactly full energy before consuming it later.
+The exact-full check temporarily disabled condition ticking. Further PIE
+checks measured recovery of 10 points/second at normal food and hydration,
+about 7.5 at 15 food or hydration, and 5 when both were zero; idle and walking
+both recovered stamina. Drinking at Tide Station restored hydration from 0
+to 34 and recovery to 10 points/second. The two changed Blueprints validated
+without warnings or errors.
+Rations and bottled water are retained whenever their rounded HUD value is
+100, with a full-condition message. A slowed PIE check with condition ticking
+disabled verified retention at 99.7 and 99.5, the two HUD messages, and
+consumption at 99.488. This C++ change was tested with Live Coding and still
+needs a normal project editor build after the current editor session closes.
+Ration inventory is not persisted, and this prototype does not implement full
+nutrition.
+
+**Earlier PIE verification (before the travel rebalance):** Walking from Drift Beach to Tide Station lowered
 hydration from 65 to about 58, raised fatigue from 41 to about 51, and slowed
 walking from 600 to about 583 cm/s. The HUD showed both warnings at arrival.
 Drinking added 34 hydration; movement canceled rest without a reward, and
@@ -314,8 +371,9 @@ Patrol, Drink, Rest, Investigate, Watch and Flee.
 - **Needs:** thirst and fatigue; rain sends her under the station roof.
 - **Tiers:** Near (under 40 m) thinks every 0.2 s, Mid every 1 s, and Far
   (beyond 120 m) every 4 s with straight-line abstract movement.
-- **Debugging:** within 45 m the HUD shows tier, action, reason, needs, alarm and
-  all scores. Action and tier changes are logged with the `[NPC]` prefix.
+- **Debugging:** within 45 m the prototype diagnostic HUD (**F9** on the
+  Coast) shows tier, action, reason, needs, alarm and all scores. Action and
+  tier changes are logged with the `[NPC]` prefix.
 
 **PIE verification (UE 5.9):** patrol, rain shelter, drinking, resting, frontal
 sight, being unnoticed from behind, fleeing an aimed weapon and a gunshot,
@@ -339,14 +397,23 @@ Far movement ignores obstacles. Performance has not been measured.
 - [ ] Verify the visual transition in gameplay.
 - [ ] Capture performance only after section 22.5 readiness.
 
-**Rain-and-wind prototype (simulation and HUD only; no visible rain, sky,
-lighting, or audio yet):** A squall starts 12 seconds into each session and
+**Rain-and-wind prototype:** A squall starts 12 seconds into each session and
 lasts 90 seconds. Overhead collision counts as cover and dries the player. At
 35 wetness or more, travel fatigue is multiplied by 1.75, or by 2.5 on the
 exposed ridge (currently any uncovered position at X 20000 or beyond) during
-the squall. The HUD shows the countdown, exposure, wetness, and multiplier.
+the squall. The prototype diagnostic HUD shows the countdown, exposure,
+wetness, and multiplier.
 Tunables are under **Exposure|Tuning** on `BP_SurvivalConditions`. Wetness is
 saved; the squall clock is not. Temperature is not simulated.
+
+The Coast run now fades in a darker, desaturated post-process grade during the
+squall and fades it out afterward. An accelerated PIE check verified the
+transition at the beginning and end, including a four-second tuned squall;
+viewport captures showed the graded and clear views. This is a visual cue,
+not actual rainfall: precipitation, changing sky and physical lighting,
+and weather audio are still missing. The C++ change was checked with Live
+Coding and an isolated Development editor build; the project itself still
+requires an editor build after the current session closes.
 
 **PIE verification (scripted movement input):** Waiting under the roof until
 the squall ended, then walking the ridge, added about 14 fatigue from X 20000
@@ -459,6 +526,15 @@ crowds, dense settlements or weather and cannot establish the gameplay floor.
   traversal times.
 - [ ] Block out the shoreline arrival belt, coastal settlements, rural/
   wilderness interior, regional hubs, and high-value inland locations.
+- [ ] Create believable US-style residential streets, houses with furnished
+  interiors, towns, cities, businesses and supporting infrastructure.
+- [ ] Begin on outbreak day and simulate infection spreading, an initially
+  active military response gradually losing control, and corresponding
+  changes in civilian activity and public services.
+- [ ] Implement early grid power and later outages, plus fueled generators
+  that power local lighting and appliances.
+- [ ] Add searchable refrigerators and freezers, perishable food, and
+  temperature- and power-dependent spoilage.
 - [ ] Place major points of interest and tune loot, supplies, infected, wildlife,
   human groups, and shelter opportunities by region.
 - [ ] Connect multiple coast-to-interior corridors with roads, trails, crossings,
@@ -478,24 +554,204 @@ back, take the signed Ridge Loop north of the service road; it rejoins the
 road near Alder Junction. The relay is about 1 km from the station by road.
 The game defaults to the Coast; the editor startup map remains the template.
 
-**Breakwater supply run** (`Source/DayZ2Offline/RelayRun.cpp`): build the
+An original Blender-made wheeled refuse bin is placed near Tide Station as a
+non-lootable environment prop. Its editable source and generation script are in
+`SourceAssets/Environment/SM_WheelieBin.blend` and
+`Tools/Modeling/make_wheelie_bin.py`. Isolated PIE verified its scale, placement
+and blocking collision. It is currently spawned at runtime rather than stored
+as a World Partition actor; additional environmental detail is still required.
+
+An early residential shell near Tide Station is generated with
+`Tools/Modeling/make_coast_house.py`; its editable Blender file and source
+textures are under `SourceAssets/Environment/CoastHouse/`. Siding uses
+[WoodSiding009](https://ambientcg.com/view?id=WoodSiding009) and roof shingles
+use [RoofingTiles003](https://ambientcg.com/view?id=RoofingTiles003), both
+ambientCG CC0 materials. Isolated PIE verified entry by the player and blocking
+wall, floor and roof collision. During a squall the player accumulated wetness
+outside and dried under the roof, using the existing cover prototype. The
+fixed-open door, unglazed windows, cabinets and table are scenery. The
+refrigerator can be searched once with **F / Y** for one ration; the searched
+state and ration persist in the existing Tide Station checkpoint. Isolated
+tests verified that a wall blocks interaction, repeat searches grant nothing,
+and an older checkpoint still loads. A warm, shadow-casting ceiling light
+brightens the interior; offscreen PIE compared it on and off and confirmed
+that refrigerator interaction still works. It is always on as a temporary
+outbreak-day approximation, not a grid, switch or generator simulation. The
+refrigerator has no door interaction, power, refrigeration or spoilage
+simulation. There is no general persistence for the house. It is a single
+runtime-spawned prototype, not a finished neighborhood.
+
+To regenerate the house's editable file, FBX, baked base color and preview:
+
+```powershell
+& "<BLENDER_ROOT>\blender.exe" --background --disable-autoexec `
+  --python "$PWD\Tools\Modeling\make_coast_house.py" -- `
+  --siding "$PWD\SourceAssets\Environment\CoastHouse\WoodSiding009_1K-JPG_Color.jpg" `
+  --roof "$PWD\SourceAssets\Environment\CoastHouse\RoofingTiles003_1K-JPG_Color.jpg" `
+  --output "<EXPORT_DIRECTORY>"
+```
+
+**Streetlight asset in progress:** `Tools/Modeling/make_streetlight.py` generates
+the editable `SourceAssets/Environment/Streetlight/SM_Streetlight.blend`, FBX
+and baked texture. The imported asset under
+`/Game/ThirdPerson/Survival/Props/Streetlight` was tested in an isolated
+placement with a downward light and player collision, but is not yet placed or
+cooked in the playable build. Grid power and outage behavior remain unfinished.
+
+**Prototype rifle presentation:** `/Game/ThirdPerson/Survival/Weapons/AKM/SM_AKM`
+is adapted from LonesomeDucky's
+[Weathered AKM Rifle](https://opengameart.org/content/weathered-akm-rifle)
+(CC0 1.0). The original editable Blender file is
+`SourceAssets/Weapons/AKM/akm54.blend`; `Tools/Modeling/prepare_akm.py`
+exports a grip-centered FBX and 2K textures. For example:
+
+```powershell
+& "<BLENDER_ROOT>\blender.exe" --background --disable-autoexec `
+  "$PWD\SourceAssets\Weapons\AKM\akm54.blend" `
+  --python "$PWD\Tools\Modeling\prepare_akm.py" -- --output "<EXPORT_DIRECTORY>"
+```
+
+The Unreal material uses the exported base-color, normal, roughness, and
+metallic textures; the normal texture has its green channel flipped. A
+rifle-pose animation Blueprint attaches the model to the survivor's hand in
+third person. A separate owner-only model follows the camera in first person.
+Isolated PIE checked both views, looking up, firing, reloading and crouching.
+An accepted shot gives the first-person model a brief visual kick, which
+returns to rest; empty-magazine input does not. This does not change aim or
+ballistics. The first-person model has no hands, and physical recoil, firing
+and reload animations, aim-down-sights, collision against nearby walls,
+handling and full gameplay balance are unfinished. The existing Blueprint
+still owns firing and reloads; the model is presentation, not a separate
+inventory weapon.
+
+**Breakwater survival prototype** (`Source/DayZ2Offline/RelayRun.cpp`): build the
 `DayZ2OfflineEditor` Development target before opening the project. The
 runtime module uses the existing survivor, firearm and condition Blueprints.
-K/L still save and load conditions only; the run resets on restart.
+K/L still save and load conditions only.
+
+The Coast opens on a prototype menu showing the only available map. Use the
+mouse or **Enter / Start** for New Game, **C / X** for Continue,
+**Delete / Back** for Discard, or **Escape / B** to quit. Use **Q / E**,
+**D-pad Left / Right**, or the selector arrows to choose a saved run.
+Multiple maps and richer session management remain part of 0.11. Offscreen PIE
+verified injected New Game, Continue and two-step Discard actions at the
+menu's mouse positions.
+An offscreen packaged screenshot confirmed the menu renders; physical mouse
+interaction and packaged input still need testing.
+Rebuild the Development target after closing the editor.
+
+During a run, **Escape / B** pauses and resumes; **Enter / Start** also
+resumes. From pause, **C / X** twice abandons the current run and returns to
+the entry screen; resuming cancels that confirmation. Unsaved progress is
+lost, so save at the station first. Isolated PIE verified the paused clock,
+keyboard and controller resume, confirmation cancellation and return to menu.
+
+**Experimental station checkpoint:** While grounded within 6 m of Tide Station,
+press **F5** or hold **Start** for 1.5 seconds to save and exit the run;
+the area must finish streaming first.
+From the entry screen, **C / X** resumes the selected run, and **Delete / Back**
+twice discards it. Each new run has its own checkpoint slot; older single-slot
+checkpoints remain selectable. Resume consumes that checkpoint: if the resumed run
+crashes or is stopped before saving again, it cannot be resumed again.
+Death also prevents resume. Unknown or invalid saves cannot be overwritten
+or discarded by this system.
+
+An isolated Development build and checkpoint schema/store automation passed.
+Isolated PIE also saved two independent runs, selected and resumed the second,
+and discarded only the selected run after confirmation. A checkpoint using the
+older single-slot name was resumed and re-saved in an isolated profile.
+Isolated PIE verified station saving, refusal away from the station, resume,
+re-saving, single-use resume, death and two-step discard. A searched case,
+its ammunition and ration, consumed water and hydration, and an active
+squall continued across the checkpoint. An infected moved away from its home
+retained its position after streaming out and back in, both within a run and
+across a checkpoint. Controller checks verified that holding Start saves at the
+station, a short press does not, and holding Start to begin a run does not
+immediately save it. This is not full-world persistence: infected health and
+alert restoration, all inventory/condition combinations, streaming edge cases,
+power-loss durability and packaged gameplay still need broader testing.
 
 - [x] Ten infected, sight and sound, pursuit, gunfire, health and death.
-- [x] Search orange cases with **F / Y**. Reload with **R**; use water with
-  **1 / LB** and bandages with **2 / RB**.
-- [x] Take the relay part back to the station tank. **Enter / Start**
-  restarts after victory or death.
+- [x] Search orange cases with **F / Y**. Fire with **left mouse / right
+  trigger**, reload with **R / X**, use water with **1 / LB** and bandages
+  with **2 / RB**.
+- [x] Survive without a mandatory relay objective or victory condition.
+  **Enter / Start** restarts after death.
 - [x] Road depots, barricades and dynamic navigation to the relay.
 - [x] Sound, hit feedback, animated infected and packaged Windows gameplay.
 
-**Win64 Development verification:** Automated Enhanced Input drove the
+Weapon inputs use the survivor's existing firing and reload graph. Isolated
+PIE verified mouse and controller fire, keyboard and controller reload, no
+shot while paused, and saving and resuming a reloaded magazine above eight
+rounds. The checkpoint validator accepts the existing 30-round Blueprint
+capacity while still checking available ammunition; existing saves remain
+compatible. Physical mouse menu activation and packaged inputs need testing.
+
+The Coast uses a compact condition panel for hydration, food energy, stamina,
+fatigue and wetness, with low-supply recovery warnings and nearby station
+controls. **F9** toggles the original condition and survivor diagnostic panels.
+Isolated offscreen PIE verified the condition display, a forced low-water
+warning, the release-to-recover prompt after running to exhaustion, diagnostic
+toggle, entry menu and pause menu. This remains a prototype HUD, not the final
+survival interface.
+
+**Stealth prototype:** Infected see a standing survivor at up to 31 m or a
+crouched survivor at up to 18 m, subject to facing and line of sight. Grounded
+movement can be heard at up to 3.5 m crouched, 11.5 m walking, or 22 m
+running. A visibility-blocking obstacle halves these footstep ranges; this is
+a simple approximation rather than material-aware acoustics. Gunshots retain
+their existing longer-range alert. Sight and movement alerts are logged when
+an infected first becomes alert.
+
+Player footstep audio uses the gravel recording from TinyWorlds'
+[Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud)
+(CC0 1.0), converted to mono PCM and raised by 12 dB without clipping.
+Isolated PIE with audio disabled verified walk and sprint playback triggers;
+an audible gameplay check is still needed. This is a temporary single-surface
+sound; material-specific sounds and animation-synchronized foot placement
+remain unfinished.
+
+Infected idle and alert vocalizations randomly use three recordings from EmoPreben's
+[Zombie Moans 01](https://opengameart.org/content/zombie-moans-01-by-emopreben)
+(CC0 1.0), converted to 44.1 kHz mono PCM with peak levels adjusted to
+approximately -3 dB. The sounds are spatialized and fade out over 30 m.
+Idle infected near the player vocalize intermittently without changing their
+awareness; alerts use a louder vocalization. Isolated, audio-disabled PIE
+checks confirmed idle sounds without detection, silence while paused, and an
+alert sound on sight. Audible balance and positional playback still need an
+in-game listening check; attack vocalizations remain unfinished.
+
+The prototype rifle uses one shot from `C_28P.wav` in
+[The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library)
+by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney; the
+[original site](https://web.archive.org/web/20141217041948/http://freefirearmsfx.com/)
+states CC0. The source recording is retained in `SourceAssets/Audio/Firearms/`.
+The imported 0.82-second mono, 48 kHz PCM16 clip starts at 0.59 seconds and
+was reduced to 80% amplitude. The previous prototype sound remains a
+fallback if the new asset cannot load. Audible balance and playback still
+need an in-game listening check. Isolated PIE with audio disabled verified
+that eight accepted shots selected the new sound and empty-magazine input did
+not trigger it.
+
+Positioned PIE checks confirmed that moving crouched behind an infected at
+7 m did not alert it, but walking did; walking behind it at 15 m remained
+quiet, while running alerted it. A crouched stationary player in front at
+24 m was not seen, but standing at the same position triggered sight. These
+are prototype checks, not a full-route balance test.
+
+Additional slowed PIE checks used the actual depot wall: walking at 10 m behind
+it did not alert the infected, while walking at 5 m and running at 10 m did.
+Unobstructed walking behind an infected at 8 m also triggered an alert.
+These checks used Live Coding; an isolated Development editor build succeeded,
+but the project itself still needs an editor build after the session closes.
+
+**Historical Win64 Development verification:** Before removal of the relay
+objective, automated Enhanced Input drove the
 packaged survivor from Tide Station around the road patrols, behind the
 relay guards and back with the part. This used accelerated game time and
 no teleports. All ten infected spawned; delivery showed Signal Restored,
-and Enter started a clean run. Separate encounter checks used positioned
+and Enter started a clean run. This victory behavior is no longer present.
+Separate encounter checks used positioned
 starts: a shot at 36 m drew an infected from beyond sight range, two hits
 killed one, a case supplied rounds, water and a usable dressing, and
 repeated strikes produced death and a working restart.
@@ -506,7 +762,7 @@ with 252 m cells and a 325 m loading range. Two built HLOD tiers provide
 distant scenery after the full-detail cells stream out. The shoreline,
 coastal shelter, wooded interior, and relay yard are in the same map. The sea
 is visual only; the slice does not include swimming, vehicles,
-weather transitions, additional spawns, or a Survival menu.
+weather transitions, additional spawns, or the full Survival menu.
 
 Verified in UE 5.9 PIE at normal movement speed with the existing
 third-person pawn and no teleports. The Tide Station and its shore terrain
